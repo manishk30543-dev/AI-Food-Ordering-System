@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRAVE CLUB &bull; Premium Online Food Ordering & AI Recommendation System</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <!-- Custom Glassmorphic Editorial CSS -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="min-h-screen flex flex-col font-sans">
+
+  <!-- ==================== 1. TOP ANNOUNCEMENT TICKER ==================== -->
+  <div class="bg-[#001726] text-white text-[11px] font-black uppercase tracking-widest py-2 px-4 border-b border-white/10">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="bg-[#F05423] text-white px-2 py-0.5 text-[10px]">FAST TRACK</span>
+        <span>🔥 30-MIN EXPRESS DELIVERY IN MUMBAI &bull; FREE DELIVERY ABOVE ₹300</span>
+      </div>
+      <div class="hidden sm:flex items-center gap-4 text-gray-300">
+        <span class="hover:text-white cursor-pointer" onclick="App.openRecommendModal()"><i class="ph-bold ph-sparkle text-[#F05423]"></i> AI Matchmaker</span>
+        <span>|</span>
+        <span class="hover:text-white cursor-pointer" onclick="App.openVoiceModal()"><i class="ph-bold ph-microphone text-[#F05423]"></i> Voice Search</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. GLASS NAVBAR WITH THEME & VEG TOGGLE ==================== -->
+  <header class="sticky top-0 z-40 glass-header">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
+      
+      <!-- BRAND LOGO -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="App.resetToHome()">
+        <div class="w-11 h-11 bg-[#F05423] text-white flex items-center justify-center font-display font-black text-2xl tracking-tighter border border-white/20 shadow-md">
+          CC
+        </div>
+        <div>
+          <span class="text-2xl font-black tracking-tighter uppercase font-display block leading-none text-[var(--text-main)]">
+            CRAVE<span class="text-[#F05423]">CLUB</span>
+          </span>
+          <span class="text-[9px] font-black uppercase tracking-widest text-[var(--text-dim)] block mt-0.5">
+            GLASS UI &bull; AI FOOD PLATFORM
+          </span>
+        </div>
+      </div>
+
+      <!-- UPPER SECTION CUISINES BAR -->
+      <nav class="hidden xl:flex items-center gap-5 text-xs font-black uppercase tracking-wider text-[var(--text-main)]">
+        <button onclick="App.resetToHome()" class="hover:text-[#F05423] transition pb-1 border-b-2 border-[#F05423]">ALL</button>
+        <button onclick="App.filterByCuisine('italian')" class="hover:text-[#F05423] transition pb-1 border-b-2 border-transparent hover:border-[#F05423]">ITALIAN & PIZZA</button>
+        <button onclick="App.filterByCuisine('biryani')" class="hover:text-[#F05423] transition pb-1 border-b-2 border-transparent hover:border-[#F05423]">BIRYANI</button>
+        <button onclick="App.filterByCuisine('chinese')" class="hover:text-[#F05423] transition pb-1 border-b-2 border-transparent hover:border-[#F05423]">CHINESE</button>
+        <button onclick="App.filterByCuisine('north indian')" class="hover:text-[#F05423] transition pb-1 border-b-2 border-transparent hover:border-[#F05423]">NORTH INDIAN</button>
+        <button onclick="App.filterByCuisine('burger')" class="hover:text-[#F05423] transition pb-1 border-b-2 border-transparent hover:border-[#F05423]">BURGERS</button>
+        <button onclick="App.changeSort('offers')" class="text-[#F05423] hover:underline transition">OFFERS</button>
+      </nav>
+
+      <!-- UTILITIES & TOGGLES -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        
+        <!-- VEG / NON-VEG SEGMENTED TOGGLE (REQUESTED BY USER) -->
+        <div class="flex items-center border border-[var(--glass-border)] bg-[var(--glass-surface)] p-0.5 text-[10px] font-black uppercase">
+          <button id="dietBtn_all" onclick="App.setDietFilter('all')" class="px-2.5 py-1 bg-[#F05423] text-white border border-[#F05423] transition">
+            ALL
+          </button>
+          <button id="dietBtn_veg" onclick="App.setDietFilter('veg')" class="px-2.5 py-1 text-gray-400 hover:text-green-500 flex items-center gap-1 transition">
+            <span class="veg-box"><span class="veg-dot"></span></span>
+            <span class="hidden sm:inline">VEG</span>
+          </button>
+          <button id="dietBtn_non-veg" onclick="App.setDietFilter('non-veg')" class="px-2.5 py-1 text-gray-400 hover:text-red-400 flex items-center gap-1 transition">
+            <span class="non-veg-box"><span class="non-veg-triangle"></span></span>
+            <span class="hidden sm:inline">NON-VEG</span>
+          </button>
+        </div>
+
+        <!-- DARK / LIGHT THEME TOGGLE SWITCH -->
+        <button onclick="App.toggleTheme()" class="btn-glass px-2.5 py-1.5 flex items-center gap-1.5 text-xs font-black uppercase tracking-wider" title="Toggle Dark/Light Theme">
+          <i id="themeToggleIcon" class="ph-bold ph-sun text-amber-400"></i>
+          <span id="themeToggleText" class="hidden md:inline">LIGHT</span>
+        </button>
+
+        <!-- LOCATION SELECTOR -->
+        <div class="hidden lg:flex items-center gap-1.5 border border-[var(--glass-border)] px-2.5 py-1.5 bg-[var(--glass-surface)] text-xs font-black uppercase text-[var(--text-main)]">
+          <i class="ph-bold ph-map-pin text-[#F05423]"></i>
+          <select id="headerLocationSelect" class="bg-transparent font-black focus:outline-none cursor-pointer" onchange="App.filterByLocation(this.value)">
+            <option value="All">ALL MUMBAI</option>
+          </select>
+        </div>
+
+        <!-- VOICE ASSISTANT BUTTON -->
+        <button onclick="App.openVoiceModal()" class="btn-glass px-3 py-1.5 text-xs font-black uppercase flex items-center gap-1.5" title="Voice Search">
+          <i class="ph-bold ph-microphone text-[#F05423]"></i>
+          <span class="hidden sm:inline">VOICE</span>
+        </button>
+
+        <!-- AI MATCHMAKER BUTTON -->
+        <button onclick="App.openRecommendModal()" class="btn-orange px-3 py-1.5 text-xs font-black uppercase flex items-center gap-1.5">
+          <i class="ph-bold ph-sparkle"></i>
+          <span class="hidden sm:inline">AI MATCH</span>
+        </button>
+
+        <!-- USER AUTH / ACCOUNT BUTTON -->
+        <div id="headerAuthContainer"></div>
+
+        <!-- CART BUTTON -->
+        <button onclick="App.toggleCartDrawer()" class="relative p-2 btn-glass">
+          <i class="ph-bold ph-bag text-lg"></i>
+          <span id="cartCountBadge" class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-[#F05423] text-white text-[10px] font-black flex items-center justify-center border border-white hidden">0</span>
+        </button>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 3. GLASS HERO BANNER ==================== -->
+  <section class="border-b border-[var(--glass-border)] relative overflow-hidden">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-stretch min-h-[440px]">
+      
+      <!-- HERO TEXT (FROSTED GLASS PANEL) -->
+      <div class="lg:col-span-7 p-6 sm:p-12 flex flex-col justify-center border-b lg:border-b-0 lg:border-r border-[var(--glass-border)] relative z-10 glass-panel">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="px-2.5 py-1 bg-[#F05423] text-white text-[10px] font-black uppercase tracking-widest">
+            GLASS UI &bull; D2C EDITION
+          </span>
+          <span class="px-2.5 py-1 bg-[var(--glass-surface)] text-[var(--text-main)] border border-[var(--glass-border)] text-[10px] font-black uppercase tracking-widest">
+            MUMBAI 1,730+ SPOTS
+          </span>
+        </div>
+
+        <h1 class="text-4xl sm:text-6xl font-black font-display text-[var(--text-main)] leading-[0.95] tracking-tight uppercase mb-4">
+          CRAVE-WORTHY BITES AT A <span class="text-[#F05423]">CRAZY-GOOD</span> PRICE.
+        </h1>
+        
+        <p class="text-xs sm:text-sm font-bold text-[var(--text-muted)] max-w-xl leading-relaxed mb-8 uppercase tracking-wide">
+          Authentic Italian wood-fired pizzas, royal dum biryani, sizzling pan-asian & gourmet burgers matched to your mood using K-Nearest Neighbors AI.
+        </p>
+        
+        <div class="flex flex-wrap items-center gap-4">
+          <button onclick="document.getElementById('catalogSection').scrollIntoView({ behavior: 'smooth' })" class="px-8 py-3.5 btn-orange text-xs font-black uppercase tracking-wider">
+            EXPLORE RESTAURANTS &rarr;
+          </button>
+          <button onclick="App.openRecommendModal()" class="px-6 py-3.5 btn-glass text-xs font-black uppercase tracking-wider flex items-center gap-2">
+            <i class="ph-bold ph-sparkle text-[#F05423]"></i>
+            <span>RUN AI TASTE MATCHMAKER</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- HERO VISUAL (WITH STARBURST STICKER) -->
+      <div class="lg:col-span-5 relative min-h-[300px] lg:min-h-full overflow-hidden flex items-center justify-center bg-black/40">
+        <img 
+          src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1200&q=85" 
+          alt="Artisanal Food Experience" 
+          class="w-full h-full object-cover"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+
+        <!-- STARBURST BADGE -->
+        <div class="absolute top-6 right-6 sticker-badge transform rotate-6">
+          <div class="text-center">
+            <span class="block text-[10px] tracking-widest font-black text-white/90">ONLY</span>
+            <span class="block text-2xl font-black text-[#F05423] leading-none">₹149</span>
+            <span class="block text-[8px] tracking-wider text-white/80">MEALS</span>
+          </div>
+        </div>
+
+        <div class="absolute bottom-4 left-4 bg-[#00263E]/90 backdrop-blur-md text-white px-3 py-1 text-[10px] font-black uppercase tracking-widest border border-white/20">
+          ITALIAN &bull; BIRYANI &bull; ASIAN &bull; BURGERS
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== 3.5 PERSONALIZED TASTE RECOMMENDATIONS (USER PROFILE BASED) ==================== -->
+  <section id="personalizedSection" class="border-b border-[var(--glass-border)] bg-[var(--glass-surface)] py-8 hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6 pb-3 border-b border-[var(--glass-border)]">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="bg-[#F05423] text-white px-2 py-0.5 text-[10px] font-black uppercase tracking-widest">
+              AI TASTE PROFILE MATCH
+            </span>
+            <span id="userTasteBadge" class="bg-[#00263E] text-white px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest border border-white/20">
+              EXPLORER TASTE PROFILE
+            </span>
+          </div>
+          <h2 class="text-2xl font-black font-display uppercase tracking-tight text-[var(--text-main)]">
+            RECOMMENDED FOR YOUR PALATE
+          </h2>
+          <p id="personalizedSubtitle" class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            Dynamically adapted using your personal order history & cuisine affinity vectors.
+          </p>
+        </div>
+        <button onclick="AuthManager.refreshPersonalizedFeed()" class="btn-glass px-4 py-2 text-xs font-black uppercase tracking-wider flex items-center gap-2 self-start md:self-auto">
+          <i class="ph-bold ph-arrows-clockwise text-[#F05423]"></i>
+          <span>RECALCULATE TASTE</span>
+        </button>
+      </div>
+
+      <!-- PERSONALIZED CARDS CONTAINER -->
+      <div id="personalizedCardsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Rendered dynamically by AuthManager -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. MAIN CONTENT (GLASS SIDEBAR + CATALOG) ==================== -->
+  <div id="catalogSection" class="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex-1 w-full">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- ==================== FROSTED GLASS HOVER SIDEBAR ==================== -->
+      <aside class="lg:col-span-3 sticky top-24 space-y-6">
+        
+        <div class="glass-panel">
+          <!-- SIDEBAR HEADER -->
+          <div class="p-4 border-b border-[var(--glass-border)] bg-[#00263E] text-white flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i class="ph-bold ph-squares-four text-lg text-[#F05423]"></i>
+              <h3 class="text-xs font-black uppercase tracking-widest">CATEGORIES</h3>
+            </div>
+            <span class="text-[9px] font-bold text-gray-400 uppercase">HOVER PREVIEWS</span>
+          </div>
+
+          <!-- SIDEBAR ITEMS WITH GLASS HOVER PREVIEWS -->
+          <div id="sidebarCuisinesList" class="divide-y divide-[var(--glass-border)]">
+            <!-- Injected dynamically -->
+          </div>
+
+          <!-- SIDEBAR PROMO -->
+          <div class="p-4 bg-[#F05423]/10 border-t border-[var(--glass-border)]">
+            <span class="text-[9px] font-black uppercase tracking-widest text-[#F05423]">AI ALGORITHM</span>
+            <h4 class="text-xs font-black uppercase text-[var(--text-main)] mt-1">PERSONALIZED RECOMMENDATION</h4>
+            <p class="text-[11px] text-[var(--text-muted)] mt-1 leading-snug">KNN Cosine distance matching for your exact budget & taste.</p>
+            <button onclick="App.openRecommendModal()" class="w-full mt-3 py-2 btn-orange text-xs font-black uppercase tracking-wider">
+              LAUNCH AI &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- QUICK FILTERS -->
+        <div class="glass-panel p-4">
+          <h4 class="text-xs font-black uppercase tracking-widest text-[var(--text-main)] mb-3 flex items-center gap-2">
+            <i class="ph-bold ph-faders text-sm text-[#F05423]"></i>
+            <span>QUICK FILTERS</span>
+          </h4>
+          <div class="space-y-2">
+            <button onclick="App.changeSort('rating')" class="w-full text-left px-3 py-2 text-xs font-black uppercase tracking-wider btn-glass flex justify-between">
+              <span>RATING 4.0+</span>
+              <span>★</span>
+            </button>
+            <button onclick="App.changeSort('delivery_time')" class="w-full text-left px-3 py-2 text-xs font-black uppercase tracking-wider btn-glass flex justify-between">
+              <span>UNDER 30 MINS</span>
+              <i class="ph-bold ph-timer text-[#F05423]"></i>
+            </button>
+            <button onclick="App.changeSort('offers')" class="w-full text-left px-3 py-2 text-xs font-black uppercase tracking-wider btn-glass flex justify-between">
+              <span>ACTIVE OFFERS</span>
+              <i class="ph-bold ph-tag text-[#F05423]"></i>
+            </button>
+          </div>
+        </div>
+
+      </aside>
+
+      <!-- ==================== MAIN RESTAURANT FEED ==================== -->
+      <main class="lg:col-span-9 space-y-6">
+        
+        <!-- SEARCH & UPPER CONTROLS -->
+        <div class="glass-panel p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+          
+          <!-- SEARCH INPUT -->
+          <div class="flex-1 relative">
+            <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-dim)]"></i>
+            <input 
+              type="text" 
+              id="searchInput"
+              placeholder="SEARCH BY RESTAURANT, ITALIAN, BIRYANI, OR AREA..." 
+              class="w-full pl-10 pr-4 py-2.5 text-xs font-black uppercase tracking-wider bg-[var(--glass-surface)] border border-[var(--glass-border)] text-[var(--text-main)] focus:outline-none focus:border-[#F05423]"
+              onkeydown="if(event.key==='Enter') App.loadRestaurants(1)"
+            />
+          </div>
+
+          <!-- SORT SELECT -->
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-black uppercase tracking-wider text-[var(--text-muted)] whitespace-nowrap">SORT:</span>
+            <select id="sortSelect" onchange="App.changeSort(this.value)" class="text-xs font-black uppercase tracking-wider bg-[var(--glass-surface)] border border-[var(--glass-border)] text-[var(--text-main)] px-3 py-2.5 focus:outline-none cursor-pointer">
+              <option value="rating">HIGHEST RATED</option>
+              <option value="delivery_time">FASTEST DELIVERY</option>
+              <option value="offers">BIGGEST OFFERS</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- UPPER SECTION CUISINE PILLS (INCLUDING ITALIAN) -->
+        <div id="cuisineChipsContainer" class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+          <!-- Injected dynamically -->
+        </div>
+
+        <!-- SECTION TITLE BAR -->
+        <div class="flex items-center justify-between border-b border-[var(--glass-border)] pb-2">
+          <div>
+            <h2 id="sectionTitle" class="text-xl font-black font-display uppercase tracking-tight text-[var(--text-main)]">
+              ALL RESTAURANTS
+            </h2>
+            <p id="sectionSubtitle" class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              MUMBAI'S VERIFIED RESTAURANTS
+            </p>
+          </div>
+          <button onclick="App.resetToHome()" class="text-xs font-black uppercase tracking-wider text-[#F05423] hover:underline">
+            RESET ALL &rarr;
+          </button>
+        </div>
+
+        <!-- RESTAURANTS GRID (GLASS CARDS) -->
+        <div id="restaurantGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          <!-- Rendered dynamically with smart multi-pool photos -->
+        </div>
+
+        <!-- PAGINATION -->
+        <div id="paginationContainer" class="pt-6 flex justify-center items-center gap-2">
+          <!-- Rendered dynamically -->
+        </div>
+
+      </main>
+
+    </div>
+  </div>
+
+  <!-- ==================== 5. FOOTER ==================== -->
+  <footer class="bg-[#001726] text-white border-t border-white/10 mt-16 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+      <div>
+        <span class="text-2xl font-black tracking-tighter uppercase font-display block text-white mb-2">
+          CRAVE<span class="text-[#F05423]">CLUB</span>
+        </span>
+        <p class="text-xs font-medium text-gray-400 max-w-xs leading-relaxed uppercase">
+          Glassmorphic Online Food Ordering Platform & AI Recommender for Mumbai Culinary Discovery.
+        </p>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-black uppercase tracking-widest text-[#F05423] mb-3">AI & ARCHITECTURE</h4>
+        <ul class="text-xs font-bold uppercase space-y-1.5 text-gray-300">
+          <li>Scikit-Learn KNN Engine</li>
+          <li>Cosine Distance Matrix</li>
+          <li>Flask REST API Backend</li>
+          <li>Web Speech API Integration</li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-black uppercase tracking-widest text-[#F05423] mb-3">FEATURED CUISINES</h4>
+        <ul class="text-xs font-bold uppercase space-y-1.5 text-gray-300">
+          <li><a href="javascript:void(0)" onclick="App.filterByCuisine('italian')" class="hover:text-white">Italian Woodfired Pizza</a></li>
+          <li><a href="javascript:void(0)" onclick="App.filterByCuisine('biryani')" class="hover:text-white">Royal Dum Biryani</a></li>
+          <li><a href="javascript:void(0)" onclick="App.filterByCuisine('chinese')" class="hover:text-white">Pan-Asian & Dim Sums</a></li>
+          <li><a href="javascript:void(0)" onclick="App.filterByCuisine('north indian')" class="hover:text-white">North Indian & Tandoor</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-black uppercase tracking-widest text-[#F05423] mb-3">MAJOR PROJECT</h4>
+        <p class="text-xs text-gray-400 uppercase font-medium leading-relaxed">
+          Final Year Major Project by Manish Kumar &bull; Swiggy Analytics Dataset Benchmark.
+        </p>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 border-t border-white/10 text-center text-xs font-bold uppercase tracking-wider text-gray-500">
+      &copy; 2026 CRAVE CLUB &bull; GLASS UI EDITION &bull; ALL RIGHTS RESERVED
+    </div>
+  </footer>
+
+  <!-- ==================== 6. GLASS MODALS ==================== -->
+
+  <!-- A. AI RECOMMENDATION MODAL -->
+  <div id="recommendModal" class="fixed inset-0 z-50 bg-[var(--modal-backdrop)] backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div class="glass-panel max-w-2xl w-full p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto">
+      <button onclick="App.closeRecommendModal()" class="absolute top-5 right-5 w-8 h-8 btn-glass flex items-center justify-center text-lg font-black hover:bg-[#F05423] hover:text-white transition">
+        &times;
+      </button>
+
+      <div class="mb-6 pb-4 border-b border-[var(--glass-border)]">
+        <span class="bg-[#F05423] text-white px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest">MACHINE LEARNING</span>
+        <h3 class="text-2xl sm:text-3xl font-black font-display uppercase tracking-tight text-[var(--text-main)] mt-2">
+          AI TASTE MATCHMAKER
+        </h3>
+        <p class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mt-1">
+          Select preferred cuisines, delivery speed & budget. Our KNN algorithm finds your mathematical best match.
+        </p>
+      </div>
+
+      <div class="space-y-6">
+        <div>
+          <label class="block text-xs font-black uppercase tracking-wider text-[var(--text-main)] mb-2">1. SELECT CUISINES</label>
+          <div id="recommendCuisinesList" class="flex flex-wrap gap-2 max-h-36 overflow-y-auto p-2 border border-[var(--glass-border)] glass-surface">
+            <!-- Injected via JS -->
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-black uppercase tracking-wider text-[var(--text-main)] mb-1">2. LOCALITY</label>
+          <select id="recLocationSelect" class="w-full text-xs font-black uppercase tracking-wider bg-[var(--glass-surface)] border border-[var(--glass-border)] text-[var(--text-main)] px-3 py-2.5">
+            <option value="">ANY LOCATION (MUMBAI CITYWIDE)</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="border border-[var(--glass-border)] p-3 glass-surface">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs font-black uppercase text-[var(--text-main)]">MINIMUM RATING</span>
+              <span id="ratingValDisplay" class="text-xs font-black text-[#F05423]">3.8 ★ & ABOVE</span>
+            </div>
+            <input type="range" id="minRatingSlider" min="3.0" max="4.8" step="0.1" value="3.8" class="w-full accent-[#F05423] cursor-pointer" oninput="document.getElementById('ratingValDisplay').textContent = `${parseFloat(this.value).toFixed(1)} ★ & ABOVE`">
+          </div>
+
+          <div class="border border-[var(--glass-border)] p-3 glass-surface">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs font-black uppercase text-[var(--text-main)]">MAX DELIVERY TIME</span>
+              <span id="timeValDisplay" class="text-xs font-black text-[#F05423]">UNDER 45 MINS</span>
+            </div>
+            <input type="range" id="maxTimeSlider" min="20" max="75" step="5" value="45" class="w-full accent-[#F05423] cursor-pointer" oninput="document.getElementById('timeValDisplay').textContent = `UNDER ${this.value} MINS`">
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between p-3.5 border border-[var(--glass-border)] glass-surface">
+          <div>
+            <p class="text-xs font-black uppercase text-[var(--text-main)]">DISCOUNT OFFERS ONLY</p>
+            <p class="text-[11px] font-bold text-[var(--text-muted)] uppercase">Only display restaurants with active discount deals</p>
+          </div>
+          <input type="checkbox" id="recOffersToggle" class="w-5 h-5 accent-[#F05423] cursor-pointer">
+        </div>
+
+        <button onclick="App.executeRecommendation()" class="w-full py-4 btn-orange text-sm font-black uppercase tracking-wider">
+          FIND BEST MATCHES WITH KNN &rarr;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- B. VOICE ASSISTANT MODAL -->
+  <div id="voiceModal" class="fixed inset-0 z-50 bg-[var(--modal-backdrop)] backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div class="glass-panel max-w-md w-full p-6 sm:p-8 relative text-center">
+      <button onclick="App.closeVoiceModal()" class="absolute top-4 right-4 w-8 h-8 btn-glass flex items-center justify-center text-lg font-black hover:bg-[#F05423] hover:text-white transition">
+        &times;
+      </button>
+
+      <div class="mb-6">
+        <span class="bg-[#00263E] text-white px-3 py-1 text-[10px] font-black uppercase tracking-widest border border-white/20">CONVERSATIONAL AI</span>
+        <h3 class="text-2xl font-black font-display uppercase tracking-tight text-[var(--text-main)] mt-2">
+          SPEAK TO DISCOVER
+        </h3>
+        <p class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mt-1">
+          Speak naturally in Hindi, English, or Hinglish.
+        </p>
+      </div>
+
+      <div class="my-6 flex justify-center">
+        <button id="micBtn" onclick="VoiceAgent.toggle()" class="w-20 h-20 bg-[#00263E] text-white border border-white/20 flex items-center justify-center text-3xl shadow-lg hover:bg-[#F05423] transition">
+          <i id="micIcon" class="ph-fill ph-microphone"></i>
+        </button>
+      </div>
+
+      <p id="voiceStatusText" class="text-xs font-black uppercase tracking-wider text-[var(--text-main)] mb-4">
+        CLICK MICROPHONE TO START SPEAKING
+      </p>
+
+      <div class="glass-surface p-3.5 text-left mb-4 min-h-[60px] border border-[var(--glass-border)]">
+        <span class="text-[9px] font-black uppercase tracking-widest text-[var(--text-dim)] block mb-1">TRANSCRIPT</span>
+        <p id="liveTranscript" class="text-xs font-black uppercase text-[var(--text-main)]">"WAITING FOR VOICE INPUT..."</p>
+      </div>
+
+      <div id="agentResponseCard" class="bg-[#F05423]/10 border border-[#F05423]/50 p-3.5 text-left mb-4 hidden">
+        <span class="text-[9px] font-black uppercase tracking-widest text-[#F05423] flex items-center gap-1 mb-1">
+          <i class="ph-bold ph-speaker-high"></i> AI VOICE REPLY
+        </span>
+        <p id="agentResponseText" class="text-xs font-bold text-[var(--text-main)] leading-snug"></p>
+      </div>
+
+      <div class="text-left border-t border-[var(--glass-border)] pt-3">
+        <span class="text-[10px] font-black uppercase tracking-widest text-[var(--text-dim)] block mb-2">QUICK SUGGESTIONS:</span>
+        <div class="space-y-1.5">
+          <button onclick="document.getElementById('liveTranscript').textContent='&quot;Borivali mein Italian pizza under 40 mins&quot;'; VoiceAgent.processQuery('Borivali mein Italian pizza under 40 mins')" class="w-full text-left text-[11px] btn-glass px-2.5 py-1.5 font-bold uppercase transition">
+            "Borivali mein Italian pizza under 40 mins"
+          </button>
+          <button onclick="document.getElementById('liveTranscript').textContent='&quot;Top rated Biryani restaurants with discount&quot;'; VoiceAgent.processQuery('Top rated Biryani restaurants with discount')" class="w-full text-left text-[11px] btn-glass px-2.5 py-1.5 font-bold uppercase transition">
+            "Top rated Biryani with discount"
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- C. RESTAURANT MENU MODAL (WITH INTERNAL VEG/NON-VEG FILTER) -->
+  <div id="menuModal" class="fixed inset-0 z-50 bg-[var(--modal-backdrop)] backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div class="glass-panel max-w-2xl w-full p-6 sm:p-8 relative max-h-[90vh] flex flex-col">
+      <button onclick="App.closeMenuModal()" class="absolute top-4 right-4 w-8 h-8 btn-glass flex items-center justify-center text-lg font-black hover:bg-[#F05423] hover:text-white transition">
+        &times;
+      </button>
+
+      <div id="menuHeader" class="pb-3 mb-3">
+        <!-- Injected via JS -->
+      </div>
+
+      <div id="menuList" class="flex-1 overflow-y-auto space-y-3 pr-1">
+        <!-- Injected via JS -->
+      </div>
+
+      <div class="mt-4 pt-4 border-t border-[var(--glass-border)] flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-widest text-[var(--text-dim)]">CART SUBTOTAL:</span>
+          <p id="menuCartSubtotal" class="text-xl font-black text-[var(--text-main)]">₹0</p>
+        </div>
+        <button onclick="App.closeMenuModal(); App.toggleCartDrawer();" class="px-6 py-3 btn-orange text-xs font-black uppercase tracking-wider">
+          VIEW BAG & CHECKOUT &rarr;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- D. CART SLIDING DRAWER -->
+  <div id="cartDrawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-md glass-panel border-l border-[var(--glass-border)] shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-4 bg-[#001726] text-white border-b border-white/10 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <i class="ph-bold ph-bag text-xl text-[#F05423]"></i>
+        <h3 class="font-black text-sm uppercase tracking-widest">YOUR FOOD BAG</h3>
+      </div>
+      <button onclick="App.toggleCartDrawer()" class="w-7 h-7 border border-white/20 flex items-center justify-center text-sm font-black hover:bg-white hover:text-black transition">
+        &times;
+      </button>
+    </div>
+
+    <div id="cartItemsList" class="flex-1 overflow-y-auto p-4 space-y-3">
+      <!-- Injected via JS -->
+    </div>
+
+    <div class="p-4 border-t border-[var(--glass-border)] glass-surface space-y-2">
+      <div class="flex justify-between text-xs font-bold uppercase text-[var(--text-muted)]">
+        <span>ITEM TOTAL</span>
+        <span id="billItemTotal" class="font-black text-[var(--text-main)]">₹0</span>
+      </div>
+      <div class="flex justify-between text-xs font-bold uppercase text-[var(--text-muted)]">
+        <span>DELIVERY CHARGES</span>
+        <span id="billDeliveryFee" class="font-black text-[var(--text-main)]">₹35</span>
+      </div>
+      <div class="flex justify-between text-xs font-bold uppercase text-[var(--text-muted)]">
+        <span>PLATFORM FEE</span>
+        <span class="font-black text-[var(--text-main)]">₹5</span>
+      </div>
+      <div class="flex justify-between text-xs font-bold uppercase text-[var(--text-muted)]">
+        <span>TAXES (GST 5%)</span>
+        <span id="billTaxes" class="font-black text-[var(--text-main)]">₹0</span>
+      </div>
+      <div class="pt-2 border-t border-[var(--glass-border)] flex justify-between text-base font-black text-[var(--text-main)] uppercase">
+        <span>GRAND TOTAL</span>
+        <span id="billGrandTotal" class="text-[#F05423]">₹0</span>
+      </div>
+      <button id="checkoutBtn" onclick="App.checkoutOrder()" class="w-full mt-3 py-3.5 btn-orange text-xs font-black uppercase tracking-wider">
+        CONFIRM & PLACE ORDER &rarr;
+      </button>
+    </div>
+  </div>
+
+  <!-- E. ORDER CONFIRMATION MODAL -->
+  <div id="orderSuccessModal" class="fixed inset-0 z-50 bg-[var(--modal-backdrop)] backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div class="glass-panel max-w-sm w-full p-6 sm:p-8 text-center">
+      <div class="w-14 h-14 bg-[#F05423] text-white flex items-center justify-center text-3xl mx-auto mb-4 border border-white/20 shadow-md">
+        ✓
+      </div>
+      <h3 class="text-2xl font-black font-display uppercase tracking-tight text-[var(--text-main)]">ORDER CONFIRMED!</h3>
+      <p id="orderSuccessMsg" class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mt-1">Your meal is being prepared.</p>
+      
+      <div class="mt-4 p-4 glass-surface text-left text-xs font-bold uppercase space-y-2 border border-[var(--glass-border)]">
+        <div class="flex justify-between">
+          <span class="text-[var(--text-dim)]">ORDER REF:</span>
+          <span id="confirmedOrderId" class="font-black text-[var(--text-main)]">#OD123456</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-[var(--text-dim)]">DELIVERY HERO:</span>
+          <span id="confirmedPartner" class="font-black text-[var(--text-main)]">RAHUL SHARMA</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-[var(--text-dim)]">ESTIMATED TIME:</span>
+          <span id="confirmedEta" class="font-black text-[#F05423]">~30 MINS</span>
+        </div>
+      </div>
+
+      <button onclick="App.closeOrderSuccessModal()" class="w-full mt-5 py-3 btn-glass text-xs font-black uppercase tracking-wider">
+        ORDER MORE FOOD &rarr;
+      </button>
+    </div>
+  </div>
+
+  <!-- F. AUTHENTICATION MODAL (DESIGNED AFTER DOLLAR SHAVE CLUB EDITORIAL LAYOUT) -->
+  <div id="authModal" class="fixed inset-0 z-50 bg-[var(--modal-backdrop)] backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div class="glass-panel max-w-2xl w-full p-6 sm:p-10 relative max-h-[92vh] overflow-y-auto">
+      <button onclick="AuthManager.closeAuthModal()" class="absolute top-5 right-5 w-8 h-8 btn-glass flex items-center justify-center text-lg font-black hover:bg-[#F05423] hover:text-white transition">
+        &times;
+      </button>
+
+      <!-- TABS (LOG IN / SIGN UP) -->
+      <div class="flex border border-[var(--glass-border)] p-1 mb-6 glass-surface">
+        <button id="authTabBtn_login" onclick="AuthManager.switchTab('login')" class="flex-1 py-2.5 text-xs font-black uppercase tracking-wider bg-[#F05423] text-white transition">
+          LOG IN
+        </button>
+        <button id="authTabBtn_signup" onclick="AuthManager.switchTab('signup')" class="flex-1 py-2.5 text-xs font-black uppercase tracking-wider btn-glass text-[var(--text-main)] transition">
+          SIGN UP & TASTE PROFILE
+        </button>
+      </div>
+
+      <!-- ERROR MESSAGE BANNER -->
+      <div id="authErrorBox" class="p-3 bg-red-500/10 border border-red-500 text-red-400 text-xs font-bold uppercase mb-4 hidden"></div>
+
+      <!-- --- 1. LOGIN FORM --- -->
+      <div id="authForm_login" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+          
+          <form onsubmit="AuthManager.handleLogin(event)" class="md:col-span-7 space-y-4">
+            <div>
+              <label class="block text-[11px] font-black uppercase tracking-wider text-[var(--text-main)] mb-1">
+                EMAIL ADDRESS
+              </label>
+              <input 
+                type="email" 
+                id="loginEmail" 
+                required 
+                placeholder="you@domain.com"
+                value="manish@craveclub.com"
+                class="w-full px-3.5 py-2.5 text-xs font-bold bg-[var(--glass-surface)] border border-[var(--glass-border)] text-[var(--text-main)] focus:outline-none focus:border-[#F05423]"
+              />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-black uppercase tracking-wider text-[var(--text-main)] mb-1">
+                PASSWORD
+              </label>
+              <input 
+                type="password" 
+                id="loginPassword" 
+                required 
+                placeholder="••••••••"
+                value="password123"
+                class="w-full px-3.5 py-2.5 text-xs font-bold bg-[var(--glass-surface)] border border-[var(--glass-border)] text-[var(--text-main)] focus:outline-none focus:border-[#F05423]"
+              />
+            </div>
+
+            <button type="submit" class="w-full py-3.5 btn-orange text-xs font-black uppercase tracking-wider">
+              SIGN IN &rarr;
+            </button>
+
+            <div class="text-center pt-2">
+              <a href="javascript:void(0)" onclick="alert('Demo account: manish@craveclub.com / password123')" class="text-[10px] font-black uppercase tracking-wider text-[var(--text-dim)] hover:text-[#F05423]">
+                FORGOT/RESET PASSWORD?
+              </a>
+            </div>
+          </form>
+
+          <div class="md:col-span-5 p-5 glass-surface border border-[var(--glass-border)] flex flex-col justify-between h-full">
+            <div>
+              <span class="text-[9px] font-black uppercase tracking-widest text-[#F05423] block mb-2">CRAVE CLUB MEMBERSHIP</span>
+              <p class="text-xs font-bold uppercase tracking-wide text-[var(--text-muted)] leading-relaxed">
+                Registered members get dynamic taste profile matching, personalized recommendations, and instant access to past order logs.
+              </p>
+            </div>
+            <button onclick="AuthManager.switchTab('signup')" class="mt-4 w-full py-2.5 btn-glass text-[10px] font-black uppercase tracking-wider">
+              CREATE NEW ACCOUNT
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- --- 2. SIGN UP FORM --- -->
+      <form id="authForm_signup" onsubmit="AuthManager.handleSignup(event)" class="space-y-5 hidden">
+        <div>
+          <span class="bg-[#F05423] text-white px-2 py-0.5 text-[9px] font-black uppercase tracking-widest">PERSONALIZED TASTE PROFILE SEEDING</span>
+          <h3 class="text-xl font-black font-display uppercase tracking-tight text-[var(--text-main)] mt-1">
+            CREATE YOUR PROFILE
+          </h3>
+          <p class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mt-0.5">
+            Tell us your palate preferences so our AI customizes your recommendations.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[10px] font-black uppercase tracking-wider text-[var(--text-main)] mb-1">FULL NAME</label>
+            <input type="text" id="signupName" required placeholder="John Doe" class="w-full px-3 py-2 text-xs font-bold bg-[var(--glass-surface)] border border-[var(--glass-border)] text-[var(--text-main)] focus:outline-none focus:border-[#F05423]" />
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-black uppercase tracking-wider text-[var(--text-main)] mb-1">EMAIL ADDRESS</label>
+            <input type="email" id="signupEmail" required placeholder="john@example.com" class="w-full px-3 py-2 text-xs font-bold bg-[var(--glass-surface)] border border-[var(--glass-border)] text-[var(--text-main)] focus:outline-none focus:border-[#F05423]" />
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-black uppercase tracking-wider text-[var(--text-main)] mb-1">PASSWORD</label>
+            <input type="password" id="signupPassword" required placeholder="••••••••" class="w-full px-3 py-2 text-xs font-bold bg-[var(--glass-surface)] border border-[var(--glass-border)] text-[var(--text-main)] focus:outline-none focus:border-[#F05423]" />
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-black uppercase tracking-wider text-[var(--text-main)] mb-1">PHONE NUMBER</label>
+            <input type="tel" id="signupPhone" placeholder="+91 9876543210" class="w-full px-3 py-2 text-xs font-bold bg-[var(--glass-surface)] border border-[var(--glass-border)] text-[var(--text-main)] focus:outline-none focus:border-[#F05423]" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[10px] font-black uppercase tracking-wider text-[var(--text-main)] mb-1">LOCALITY (MUMBAI)</label>
+            <select id="signupLocation" class="w-full px-3 py-2 text-xs font-black uppercase bg-[var(--glass-surface)] border border-[var(--glass-border)] text-[var(--text-main)] focus:outline-none">
+              <option value="Borivali West">BORIVALI WEST</option>
+              <option value="Bandra West">BANDRA WEST</option>
+              <option value="Andheri West">ANDHERI WEST</option>
+              <option value="Juhu">JUHU</option>
+              <option value="Powai">POWAI</option>
+              <option value="Malad West">MALAD WEST</option>
+              <option value="Kandivali West">KANDIVALI WEST</option>
+              <option value="Dadar">DADAR</option>
+              <option value="Fort">FORT / COLABA</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-black uppercase tracking-wider text-[var(--text-main)] mb-1">DIETARY PREFERENCE</label>
+            <select id="signupDiet" class="w-full px-3 py-2 text-xs font-black uppercase bg-[var(--glass-surface)] border border-[var(--glass-border)] text-[var(--text-main)] focus:outline-none">
+              <option value="all">ALL (VEG & NON-VEG)</option>
+              <option value="veg">STRICTLY VEG 🟢</option>
+              <option value="non-veg">PREFER NON-VEG 🔴</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- FAVORITE CUISINES CHECKBOXES (SEEDS USER TASTE VECTOR) -->
+        <div>
+          <label class="block text-[10px] font-black uppercase tracking-wider text-[var(--text-main)] mb-2">
+            SELECT YOUR TOP FAVORITE CUISINES (SEEDS YOUR TASTE PROFILE):
+          </label>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 glass-surface border border-[var(--glass-border)]">
+            <label class="flex items-center gap-2 text-xs font-bold uppercase text-[var(--text-main)] cursor-pointer">
+              <input type="checkbox" value="Italian" class="signup-cuisine-checkbox accent-[#F05423]" checked />
+              <span>Italian & Pizza</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs font-bold uppercase text-[var(--text-main)] cursor-pointer">
+              <input type="checkbox" value="Biryani" class="signup-cuisine-checkbox accent-[#F05423]" checked />
+              <span>Royal Biryani</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs font-bold uppercase text-[var(--text-main)] cursor-pointer">
+              <input type="checkbox" value="Chinese" class="signup-cuisine-checkbox accent-[#F05423]" />
+              <span>Pan-Asian</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs font-bold uppercase text-[var(--text-main)] cursor-pointer">
+              <input type="checkbox" value="North Indian" class="signup-cuisine-checkbox accent-[#F05423]" />
+              <span>North Indian</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs font-bold uppercase text-[var(--text-main)] cursor-pointer">
+              <input type="checkbox" value="Fast Food" class="signup-cuisine-checkbox accent-[#F05423]" />
+              <span>Burgers & Fast Food</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs font-bold uppercase text-[var(--text-main)] cursor-pointer">
+              <input type="checkbox" value="Desserts" class="signup-cuisine-checkbox accent-[#F05423]" />
+              <span>Desserts & Bakes</span>
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-4 btn-orange text-xs font-black uppercase tracking-wider">
+          SIGN UP & BUILD TASTE PROFILE &rarr;
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- G. USER PROFILE & ORDER HISTORY MODAL -->
+  <div id="profileModal" class="fixed inset-0 z-50 bg-[var(--modal-backdrop)] backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div class="glass-panel max-w-2xl w-full p-6 sm:p-8 relative max-h-[92vh] flex flex-col">
+      <button onclick="AuthManager.closeProfileModal()" class="absolute top-5 right-5 w-8 h-8 btn-glass flex items-center justify-center text-lg font-black hover:bg-[#F05423] hover:text-white transition">
+        &times;
+      </button>
+
+      <!-- PROFILE HEADER -->
+      <div class="border-b border-[var(--glass-border)] pb-4 mb-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 bg-green-500 rounded-full"></span>
+              <span id="profileArchetypeBadge" class="bg-[#F05423] text-white px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest">
+                TASTE ARCHETYPE
+              </span>
+            </div>
+            <h3 id="profileNameDisplay" class="text-2xl font-black font-display uppercase tracking-tight text-[var(--text-main)] mt-1.5">
+              USER NAME
+            </h3>
+            <p class="text-xs font-bold uppercase text-[var(--text-muted)]">
+              <span id="profileEmailDisplay">user@email.com</span> &bull; <span id="profileLocDisplay">Locality</span>
+            </p>
+          </div>
+          <button onclick="AuthManager.logout(); AuthManager.closeProfileModal();" class="btn-glass px-3 py-1.5 text-[11px] font-black uppercase tracking-wider text-red-400 hover:bg-red-600 hover:text-white">
+            SIGN OUT
+          </button>
+        </div>
+
+        <!-- STATS BAR -->
+        <div class="grid grid-cols-2 gap-4 mt-4">
+          <div class="p-3 glass-surface border border-[var(--glass-border)] text-center">
+            <span class="text-[10px] font-black uppercase tracking-widest text-[var(--text-dim)] block">TOTAL ORDERS</span>
+            <span id="profileOrdersCount" class="text-xl font-black text-[var(--text-main)]">0</span>
+          </div>
+          <div class="p-3 glass-surface border border-[var(--glass-border)] text-center">
+            <span class="text-[10px] font-black uppercase tracking-widest text-[var(--text-dim)] block">TOTAL SPENT</span>
+            <span id="profileSpentTotal" class="text-xl font-black text-[#F05423]">₹0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORDER HISTORY -->
+      <div class="flex items-center justify-between mb-3">
+        <h4 class="text-xs font-black uppercase tracking-widest text-[var(--text-main)] flex items-center gap-1.5">
+          <i class="ph-bold ph-receipt text-[#F05423]"></i>
+          <span>PAST ORDERS & RE-ORDER</span>
+        </h4>
+        <span class="text-[10px] font-bold text-[var(--text-dim)] uppercase">SAVED IN SQLITE DATABASE</span>
+      </div>
+
+      <div id="profileOrdersList" class="flex-1 overflow-y-auto space-y-3 pr-1">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 7. SCRIPTS ==================== -->
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/voice.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

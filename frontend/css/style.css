@@ -1,0 +1,225 @@
+/* =========================================================
+   CRAVE CLUB - GLASSMORPHISM (GLASS UI) DESIGN SYSTEM
+   Color Grading: Deep Navy (#00263E), Burnt Orange (#F05423), Frosted Glass
+   Supports: Light Glass & Dark Glass Themes with Zero Corners
+   ========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700;900&display=swap');
+
+:root {
+  /* Theme tokens - Light Mode (Default) */
+  --bg-canvas: #F4F7F9;
+  --bg-ambient-1: rgba(240, 84, 35, 0.08);
+  --bg-ambient-2: rgba(0, 38, 62, 0.06);
+  --glass-surface: rgba(255, 255, 255, 0.82);
+  --glass-surface-hover: rgba(255, 255, 255, 0.95);
+  --glass-panel: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(0, 0, 0, 0.1);
+  --glass-border-subtle: rgba(0, 0, 0, 0.05);
+  --text-main: #0B192C;
+  --text-muted: #52616B;
+  --text-dim: #8A9BA8;
+  --navy: #00263E;
+  --orange: #F05423;
+  --orange-glow: rgba(240, 84, 35, 0.25);
+  --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.06);
+  --modal-backdrop: rgba(0, 18, 30, 0.65);
+}
+
+.dark {
+  /* Theme tokens - Dark Glass Mode */
+  --bg-canvas: #040D18;
+  --bg-ambient-1: rgba(240, 84, 35, 0.12);
+  --bg-ambient-2: rgba(0, 50, 85, 0.25);
+  --glass-surface: rgba(9, 23, 41, 0.72);
+  --glass-surface-hover: rgba(14, 32, 56, 0.88);
+  --glass-panel: rgba(7, 18, 32, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-border-subtle: rgba(255, 255, 255, 0.06);
+  --text-main: #F4F7FB;
+  --text-muted: #9EAFBF;
+  --text-dim: #5C7082;
+  --navy: #001726;
+  --orange: #FF5A1F;
+  --orange-glow: rgba(255, 90, 31, 0.35);
+  --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+  --modal-backdrop: rgba(2, 6, 12, 0.82);
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-main);
+  background-image: 
+    radial-gradient(circle at 15% 15%, var(--bg-ambient-1) 0%, transparent 40%),
+    radial-gradient(circle at 85% 65%, var(--bg-ambient-2) 0%, transparent 45%);
+  background-attachment: fixed;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Sharp Edges Everywhere */
+*, *::before, *::after {
+  border-radius: 0 !important;
+}
+
+.font-display {
+  font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: -0.03em;
+}
+
+/* Glassmorphism Surface Utility */
+.glass-surface {
+  background: var(--glass-surface);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--card-shadow);
+  transition: all 0.25s ease;
+}
+
+.glass-surface:hover {
+  background: var(--glass-surface-hover);
+  border-color: var(--orange);
+}
+
+.glass-panel {
+  background: var(--glass-panel);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--card-shadow);
+}
+
+.glass-header {
+  background: var(--glass-surface);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+/* Glass Buttons */
+.btn-glass {
+  background: var(--glass-surface);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  color: var(--text-main);
+  font-weight: 800;
+  text-transform: uppercase;
+  transition: all 0.2s ease;
+}
+
+.btn-glass:hover {
+  background: var(--text-main);
+  color: var(--bg-canvas);
+  border-color: var(--text-main);
+}
+
+.btn-orange {
+  background: var(--orange);
+  color: #FFFFFF;
+  border: 1px solid var(--orange);
+  font-weight: 800;
+  text-transform: uppercase;
+  box-shadow: 0 4px 16px var(--orange-glow);
+  transition: all 0.2s ease;
+}
+
+.btn-orange:hover {
+  background: #D84210;
+  box-shadow: 0 6px 20px var(--orange-glow);
+}
+
+/* Starburst Sticker Badge */
+.sticker-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #00263E;
+  color: #FFFFFF;
+  font-weight: 900;
+  text-transform: uppercase;
+  clip-path: polygon(
+    50% 0%, 63% 13%, 81% 6%, 86% 24%, 100% 29%, 95% 47%, 100% 65%, 88% 74%, 87% 93%, 69% 91%,
+    50% 100%, 31% 91%, 13% 93%, 12% 74%, 0% 65%, 5% 47%, 0% 29%, 14% 24%, 19% 6%, 37% 13%
+  );
+  padding: 1.25rem;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Pulse animation for voice */
+.pulse-ring {
+  animation: pulse-ring-sharp 1.4s ease-out infinite;
+}
+
+@keyframes pulse-ring-sharp {
+  0% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(240, 84, 35, 0.8); }
+  70% { transform: scale(1.04); box-shadow: 0 0 0 18px rgba(240, 84, 35, 0); }
+  100% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(240, 84, 35, 0); }
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--glass-border);
+}
+
+/* Sidebar Hover Preview with Glass Effect */
+.sidebar-item:hover .sidebar-preview {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+
+.sidebar-preview {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-10px);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  background: var(--glass-panel);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+}
+
+/* Veg / Non-Veg Indicator Symbols */
+.veg-box {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid #16A34A;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+.veg-dot {
+  width: 6px;
+  height: 6px;
+  background-color: #16A34A;
+}
+
+.non-veg-box {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid #DC2626;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+.non-veg-triangle {
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-bottom: 7px solid #DC2626;
+}
